@@ -9,6 +9,7 @@ import {
 } from "@/lib/calculators";
 import AdSlot from "./AdSlot";
 import LegalDisclaimerBox from "./LegalDisclaimerBox";
+import LeadPJCard from "./LeadPJCard";
 import PrintButton from "./PrintButton";
 import { Check, Copy, AlertTriangle, CheckCircle2 } from "lucide-react";
 
@@ -556,6 +557,18 @@ export default function FatorRCalculator() {
           </div>
         </div>
       </div>
+
+      <LeadPJCard
+        origem="fator-r"
+        titulo={
+          compensaFatorR
+            ? `Economize até ${formatBRL(saldoEconomiaMensal * 12)}/ano calibrando o Fator R`
+            : "Precisa auditar seu histórico FS12 / RBT12 para não cair no Anexo V?"
+        }
+        descricao="O acompanhamento mensal do pró-labore evita oscilações abaixo de 28% no fechamento do PGDAS-D. Leve este cálculo para validação contábil especializada."
+        ctaLabel="Solicitar acompanhamento contábil do Fator R"
+        contextoResumo={`Fator R · Faturamento mensal ${formatBRL(faturamentoMensal)} · Folha simulada ${formatBRL(folhaAtualMensal)} (${formatPercent(fatorRAtual)})`}
+      />
 
       <LegalDisclaimerBox />
     </div>

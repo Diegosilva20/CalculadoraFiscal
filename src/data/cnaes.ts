@@ -22,6 +22,9 @@ export interface CNAEItem {
   reducaoIVA2026: number; // 0 = padrão, 0.30 = profissão regulamentada, 0.60 = saúde/educação
   atividadesCompreendidas: string[];
   dicaTributaria2026: string;
+  itemLC116?: string;
+  issTipico?: string;
+  naoCompreende?: string[];
 }
 
 export const CNAES_DATA: CNAEItem[] = [
@@ -45,6 +48,13 @@ export const CNAES_DATA: CNAEItem[] = [
     ],
     dicaTributaria2026:
       "Inicia no Anexo V (15,5%), porém está sujeito ao Fator R: mantendo pró-labore em 28% do faturamento, a tributação cai para 6% no Anexo III.",
+    itemLC116: "1.01 — Análise e desenvolvimento de sistemas / 1.07 — Suporte técnico",
+    issTipico: "2% a 5% conforme município (embutido no DAS no Simples Nacional)",
+    naoCompreende: [
+      "Venda ou licenciamento de software de prateleira pronto (exige CNAE 6203-1/00 ou 6202-3/00)",
+      "Consultoria pura em arquitetura/estratégia de TI sem entrega de código (CNAE 6204-0/00)",
+      "Manutenção física de computadores e redes/hardware (CNAE 9511-8/00)",
+    ],
   },
   {
     codigo: "6201-5/02",
@@ -65,6 +75,13 @@ export const CNAES_DATA: CNAEItem[] = [
     ],
     dicaTributaria2026:
       "Tributado pelo Anexo V, porém migra para o Anexo III (6%) ao manter folha/pró-labore a partir de 28% (Fator R).",
+    itemLC116: "1.01 / 1.04 — Elaboração de programas de computadores e páginas eletrônicas",
+    issTipico: "2% a 5% conforme município (embutido no DAS no Simples Nacional)",
+    naoCompreende: [
+      "Hospedagem de sites e infraestrutura em nuvem contínua (CNAE 6311-9/00)",
+      "Design gráfico impresso e identidade visual offline (CNAE 7410-2/03)",
+      "Gestão de tráfego pago e campanhas de mídia (CNAE 7319-0/02)",
+    ],
   },
   {
     codigo: "6202-3/00",
@@ -85,6 +102,13 @@ export const CNAES_DATA: CNAEItem[] = [
     ],
     dicaTributaria2026:
       "Excelente para Micro-SaaS e consultorias de IA. Utilize o Fator R (28% de folha/pró-labore) para tributar pelo Anexo III (6%) em vez de 15,5%.",
+    itemLC116: "1.05 — Licenciamento ou cessão de direito de uso de programas de computação",
+    issTipico: "2% a 5% conforme município (ou regime próprio no Lucro Presumido)",
+    naoCompreende: [
+      "Programação estritamente sob encomenda sem cessão de licença própria (CNAE 6201-5/01)",
+      "Softwares padronizados vendidos sem qualquer customização ao cliente (CNAE 6203-1/00)",
+      "Hospedagem isolada de dados sem licenciamento de software (CNAE 6311-9/00)",
+    ],
   },
   {
     codigo: "6203-1/00",
@@ -105,6 +129,12 @@ export const CNAES_DATA: CNAEItem[] = [
     ],
     dicaTributaria2026:
       "Indicada para quem recebe da Apple, Google Play ou Stripe por assinaturas de software pronto. Com Fator R (28%), paga apenas 6% no Anexo III.",
+    itemLC116: "1.05 — Licenciamento ou cessão de direito de uso de programas padronizados",
+    issTipico: "2% a 5% sobre licenciamento (ISS recolhido via DAS no Simples Nacional)",
+    naoCompreende: [
+      "Implantação, personalização profunda ou desenvolvimento sob medida (CNAE 6201-5/01 ou 6202-3/00)",
+      "Receita de publicidade em portais e blogs sem licença de app (CNAE 6319-4/00)",
+    ],
   },
   {
     codigo: "6204-0/00",
@@ -125,6 +155,12 @@ export const CNAES_DATA: CNAEItem[] = [
     ],
     dicaTributaria2026:
       "Muito exigido por empresas brasileiras e do exterior (exportação de serviços de TI tem isenção de PIS, COFINS e ISS!). No mercado interno, ative o Fator R para cair para 6% no Anexo III.",
+    itemLC116: "1.06 — Assessoria e consultoria em informática",
+    issTipico: "2% a 5% no mercado interno (isento de ISS/PIS/COFINS na exportação qualificada)",
+    naoCompreende: [
+      "Suporte técnico operacional e manutenção rotineira de redes/helpdesk (CNAE 6209-1/00)",
+      "Consultoria em gestão empresarial, RH ou finanças (CNAE 7020-4/00)",
+    ],
   },
   {
     codigo: "6209-1/00",
@@ -165,6 +201,12 @@ export const CNAES_DATA: CNAEItem[] = [
     ],
     dicaTributaria2026:
       "Tributado diretamente no Anexo III (6% inicial) sem depender da trava de 28% do Fator R; alternativa regular para infraestrutura cloud e pipelines de dados.",
+    itemLC116: "1.03 — Processamento, armazenamento ou hospedagem de dados e aplicações",
+    issTipico: "2% a 5% conforme município (embutido no DAS no Simples Nacional)",
+    naoCompreende: [
+      "Programação de software sob encomenda (CNAE 6201-5/01)",
+      "Portais de notícias/conteúdo monetizados por publicidade (CNAE 6319-4/00)",
+    ],
   },
   {
     codigo: "6319-4/00",
@@ -247,6 +289,12 @@ export const CNAES_DATA: CNAEItem[] = [
     ],
     dicaTributaria2026:
       "Com a Reforma Tributária (CBS/IBS), serviços médicos contam com redução de 60% na alíquota padrão do IVA! No Simples Nacional, o Fator R derruba o imposto de 15,5% para 6%.",
+    itemLC116: "4.01 — Medicina e biomedicina",
+    issTipico: "2% a 5% (muitos municípios aplicam ISS fixo para sociedades uniprofissionais fora do Simples)",
+    naoCompreende: [
+      "Internação hospitalar com leitos e cirurgias de grande porte (CNAEs 8610-1/01 ou 8630-5/01)",
+      "Serviços de enfermagem ou fisioterapia independentes (CNAEs 8650-0/01 e 8650-0/04)",
+    ],
   },
   {
     codigo: "8630-5/04",
@@ -267,6 +315,12 @@ export const CNAES_DATA: CNAEItem[] = [
     ],
     dicaTributaria2026:
       "A odontologia possui redução de 60% na alíquota da Reforma Tributária e pode tributar em apenas 6% no Simples Nacional mantendo 28% de folha/pró-labore (Fator R).",
+    itemLC116: "4.12 — Odontologia",
+    issTipico: "2% a 5% conforme município (embutido no DAS no Simples Nacional)",
+    naoCompreende: [
+      "Fabricação isolada de próteses dentárias por laboratório protético (CNAE 3250-7/06)",
+      "Comércio varejista avulso de produtos de higiene bucal sem atendimento clínico",
+    ],
   },
   {
     codigo: "8650-0/01",
@@ -307,6 +361,12 @@ export const CNAES_DATA: CNAEItem[] = [
     ],
     dicaTributaria2026:
       "Nutricionistas PJ usam o Fator R para reduzir a alíquota do Simples de 15,5% para 6% e contam com 60% de desconto na Reforma Tributária.",
+    itemLC116: "4.09 — Nutrição / 4.08 — Terapia ocupacional, fisioterapia e fonoaudiologia (área de saúde)",
+    issTipico: "2% a 5% conforme município (embutido no DAS no Simples Nacional)",
+    naoCompreende: [
+      "Venda direta de suplementos alimentares ou marmitas prontas (exige CNAE comercial 4729-6 ou 5620-1/04)",
+      "Prescrição médica ou atendimento clínico privativo de medicina (CNAE 8630-5/03)",
+    ],
   },
   {
     codigo: "8650-0/03",
@@ -327,6 +387,12 @@ export const CNAES_DATA: CNAEItem[] = [
     ],
     dicaTributaria2026:
       "Psicólogos com faturamento acima de R$ 5.000/mês pagam muito menos imposto como PJ no Simples Nacional com Fator R (Anexo III - 6%) do que na pessoa física.",
+    itemLC116: "4.16 — Psicologia",
+    issTipico: "2% a 5% conforme município (embutido no DAS no Simples Nacional)",
+    naoCompreende: [
+      "Consultoria organizacional genérica em RH ou recrutamento fora de psicologia (CNAE 7020-4/00 ou 7810-8/00)",
+      "Atendimento psiquiátrico com prescrição medicamentosa (CNAE médico 8630-5/03)",
+    ],
   },
   {
     codigo: "8650-0/04",
@@ -347,6 +413,12 @@ export const CNAES_DATA: CNAEItem[] = [
     ],
     dicaTributaria2026:
       "Na LC 155/2016, a fisioterapia inicia no Anexo V (15,5%), mas migra para o Anexo III (6% inicial) mantendo folha e pró-labore a partir de 28% (Fator R), além da redução de 60% no IVA da saúde.",
+    itemLC116: "4.08 — Terapia ocupacional, fisioterapia e fonoaudiologia",
+    issTipico: "2% a 5% conforme município (embutido no DAS no Simples Nacional)",
+    naoCompreende: [
+      "Academia de ginástica tradicional e musculação desportiva (CNAE 9313-1/00)",
+      "Estética facial/corporal sem finalidade fisioterapêutica (CNAE 9602-5/02)",
+    ],
   },
   {
     codigo: "8650-0/06",
@@ -409,6 +481,12 @@ export const CNAES_DATA: CNAEItem[] = [
     ],
     dicaTributaria2026:
       "Projetos e consultoria de engenharia usam o Fator R para cair do Anexo V (15,5%) para o Anexo III (6%). Na Reforma Tributária, profissões regulamentadas (CREA) têm redução de 30% no IVA.",
+    itemLC116: "7.01 — Engenharia, agronomia, agrimensura, arquitetura, geologia, urbanismo e congêneres",
+    issTipico: "2% a 5% conforme município (observada retenção no tomador quando aplicável)",
+    naoCompreende: [
+      "Execução física de obras civis e empreitadas de construção (CNAEs grupo 4120 — Anexo IV)",
+      "Serviços de arquitetura e paisagismo (CNAE 7111-1/00)",
+    ],
   },
   {
     codigo: "7111-1/00",
@@ -429,6 +507,12 @@ export const CNAES_DATA: CNAEItem[] = [
     ],
     dicaTributaria2026:
       "Pela LC 155/2016, serviços de arquitetura iniciam no Anexo V (15,5%) e migram para o Anexo III (6% inicial) mediante Fator R >= 28% (pró-labore/folha), contando ainda com redução de 30% no IVA Dual (CAU).",
+    itemLC116: "7.01 — Arquitetura, urbanismo, paisagismo e elaboração de projetos técnicos",
+    issTipico: "2% a 5% conforme município (embutido no DAS no Simples Nacional)",
+    naoCompreende: [
+      "Design de interiores decorativo sem projeto/responsabilidade arquitetônica (CNAE 7410-2/02)",
+      "Execução de obra de engenharia civil com mão de obra própria (CNAEs 4120-4/00 — Anexo IV)",
+    ],
   },
   {
     codigo: "7119-7/03",
@@ -653,6 +737,12 @@ export const CNAES_DATA: CNAEItem[] = [
     ],
     dicaTributaria2026:
       "Um dos CNAEs mais usados por executivos e gestores contratados como PJ. Indispensável ativar o Fator R (28%) para cair do Anexo V (15,5%) para o Anexo III (6%).",
+    itemLC116: "17.01 — Assessoria ou consultoria de qualquer natureza",
+    issTipico: "2% a 5% conforme município (embutido no DAS no Simples Nacional)",
+    naoCompreende: [
+      "Consultoria jurídica ou contábil regulamentada por OAB/CRC (CNAEs 6911-7/01 e 6920-6/02)",
+      "Consultoria exclusivamente técnica de sistemas de TI (CNAE 6204-0/00)",
+    ],
   },
   {
     codigo: "4619-2/00",
@@ -693,6 +783,12 @@ export const CNAES_DATA: CNAEItem[] = [
     ],
     dicaTributaria2026:
       "Advocacia é o único serviço intelectual que começa em 4,5% no Anexo IV do Simples Nacional! Além disso, conquistou redução de 30% na alíquota da Reforma Tributária (CBS/IBS).",
+    itemLC116: "17.14 — Advocacia",
+    issTipico: "ISS fixo municipal por advogado ou 2%–5% conforme prefeitura e regime",
+    naoCompreende: [
+      "Atividades comerciais ou intermediação mercantil (vedadas pelo Estatuto da OAB)",
+      "Consultoria empresarial genérica sem representação jurídica (CNAE 7020-4/00)",
+    ],
   },
   {
     codigo: "6920-6/01",
@@ -753,6 +849,12 @@ export const CNAES_DATA: CNAEItem[] = [
     ],
     dicaTributaria2026:
       "Corretores de imóveis PJ tributam direto no Anexo III (6% inicial sem precisar de Fator R), reduzindo drasticamente o imposto frente aos 27,5% da pessoa física.",
+    itemLC116: "10.05 — Agenciamento, corretagem ou intermediação de bens móveis ou imóveis",
+    issTipico: "2% a 5% sobre comissões de intermediação (embutido no DAS no Simples)",
+    naoCompreende: [
+      "Compra e venda de imóveis próprios (incorporação/holding patrimonial — grupo 6810)",
+      "Administração contínua de condomínios e aluguéis sem corretagem (CNAE 6822-6/00)",
+    ],
   },
   {
     codigo: "6622-3/00",
@@ -855,6 +957,12 @@ export const CNAES_DATA: CNAEItem[] = [
     ],
     dicaTributaria2026:
       "Com acompanhamento contábil para personal trainer ativando o Fator R (28% de pró-labore/folha), o imposto no Simples Nacional sai do Anexo V (15,5%) e cai para a tabela do Anexo III a partir de 6%.",
+    itemLC116: "6.04 — Ginástica, dança, esportes, natação, artes marciais e demais atividades físicas",
+    issTipico: "2% a 5% conforme município (embutido no DAS no Simples Nacional)",
+    naoCompreende: [
+      "Fisioterapia, pilates clínico e reabilitação (CNAE 8650-0/04 — exige CREFITO)",
+      "Prescrição dietética e planos alimentares clínicos (CNAE 8650-0/02 — privativo CRN)",
+    ],
   },
 
   // ================= SERVIÇOS ADMINISTRATIVOS E APOIO =================
@@ -877,6 +985,12 @@ export const CNAES_DATA: CNAEItem[] = [
     ],
     dicaTributaria2026:
       "Código amplamente utilizado por prestadores de apoio administrativo e BPO: aceita inscrição como MEI (até R$ 81.000/ano) e, como Microempresa no Simples Nacional, entra direto no Anexo III (6%) sem necessidade de Fator R.",
+    itemLC116: "17.02 — Datilografia, digitação, secretaria, expedição e apoio administrativo",
+    issTipico: "2% a 5% no Simples Nacional (ou ISS fixo de R$ 5,00/mês no DAS-MEI)",
+    naoCompreende: [
+      "Escrituração contábil/fiscal privativa de contador com CRC (CNAE 6920-6/01)",
+      "Consultoria estratégica de gestão empresarial (CNAE 7020-4/00 — Anexo V/Fator R)",
+    ],
   },
   {
     codigo: "8219-9/99",
@@ -939,6 +1053,12 @@ export const CNAES_DATA: CNAEItem[] = [
     ],
     dicaTributaria2026:
       "Tributado pelo Anexo I do Simples Nacional, começando em apenas 4% de imposto sobre o faturamento bruto!",
+    itemLC116: "Comércio (não se aplica LC 116 — operação sujeita a NF-e e ICMS estadual)",
+    issTipico: "Sem ISS (venda de mercadorias recolhe ICMS estadual via DAS ou ICMS-ST)",
+    naoCompreende: [
+      "Intermediação por comissão sem estoque/venda própria (marketplace ou representação — CNAE 7490-1/04 ou 4619-2/00)",
+      "Prestação de serviços digitais ou assinaturas de software (grupo 6201/6203)",
+    ],
   },
   {
     codigo: "4751-2/01",
@@ -999,8 +1119,80 @@ export const CNAES_DATA: CNAEItem[] = [
     ],
     dicaTributaria2026:
       "Aceita MEI para quem está começando em casa e tributa a partir de 4% no Anexo I do Simples Nacional!",
+    itemLC116: "Fornecimento de alimentação (operação comercial NF-e / NFC-e sujeita ao ICMS)",
+    issTipico: "Sem ISS na venda de alimentos preparados para delivery (tributação Anexo I / ICMS)",
+    naoCompreende: [
+      "Buffet com organização integral de eventos e equipe no local (CNAE 5620-1/02)",
+      "Restaurante com consumo presencial em salão como atividade principal (CNAE 5611-2/01)",
+    ],
   },
 ];
+
+export interface CNAEFiscalComplemento {
+  itemLC116: string;
+  issTipico: string;
+  naoCompreende: string[];
+}
+
+export function getCNAEFiscalComplemento(
+  cnae: CNAEItem
+): CNAEFiscalComplemento {
+  if (cnae.itemLC116 && cnae.issTipico && cnae.naoCompreende?.length) {
+    return {
+      itemLC116: cnae.itemLC116,
+      issTipico: cnae.issTipico,
+      naoCompreende: cnae.naoCompreende,
+    };
+  }
+
+  if (cnae.anexo === "I") {
+    return {
+      itemLC116:
+        cnae.itemLC116 ||
+        "Operação comercial / fornecimento de mercadorias (NF-e / NFC-e — fora da Lista de Serviços LC 116)",
+      issTipico:
+        cnae.issTipico ||
+        "Sem ISS (incide ICMS estadual integrado no DAS do Anexo I ou substituição tributária)",
+      naoCompreende: cnae.naoCompreende ?? [
+        "Prestação de serviços puros com emissão exclusiva de NFS-e (Anexos III, IV ou V)",
+        "Comércio atacadista em grande escala ou industrialização própria (Anexo II)",
+      ],
+    };
+  }
+
+  const defaultsByCategory: Record<string, string> = {
+    "Tecnologia e TI":
+      "1.01 a 1.07 — Serviços de informática e congêneres (Lista LC 116/2003)",
+    "Saúde e Medicina":
+      "4.01 a 4.16 — Serviços de saúde, assistência médica e congêneres (LC 116/2003)",
+    "Engenharia e Arquitetura":
+      "7.01 a 7.05 — Serviços relativos à engenharia, arquitetura e construção civil (LC 116/2003)",
+    "Marketing, Design e Digital":
+      "17.06 / 13.02 / 23.01 — Publicidade, fotografia/vídeo e programação visual (LC 116/2003)",
+    "Consultoria e Gestão":
+      "17.01 / 17.14 / 17.19 — Assessoria, consultoria, contabilidade e representação (LC 116/2003)",
+    "Educação e Treinamentos":
+      "8.02 — Instrução, treinamento, orientação pedagógica e ensino de esportes/idiomas (LC 116/2003)",
+    "Serviços Administrativos":
+      "17.02 / 6.02 — Apoio administrativo, digitação e cuidados pessoais/estética (LC 116/2003)",
+  };
+
+  return {
+    itemLC116:
+      cnae.itemLC116 ||
+      defaultsByCategory[cnae.categoria] ||
+      "Prestação de serviços sujeita à Lista anexa à LC 116/2003",
+    issTipico:
+      cnae.issTipico ||
+      (cnae.permiteMEI
+        ? "2% a 5% conforme município no Simples Nacional (ou ISS fixo de R$ 5,00/mês no MEI)"
+        : "2% a 5% conforme município (recolhido dentro da guia DAS até R$ 3,6 milhões/ano)"),
+    naoCompreende: cnae.naoCompreende ?? [
+      "Venda avulsa de mercadorias ou equipamentos sem vinculação ao serviço (exige CNAE comercial Anexo I)",
+      "Atividades privativas de outro conselho profissional não incluídas no objeto social da empresa",
+    ],
+  };
+}
 
 export function getCNAEBySlug(slug: string): CNAEItem | undefined {
   return CNAES_DATA.find((c) => c.slug === slug || c.codigoLimpo === slug);

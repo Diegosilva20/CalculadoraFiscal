@@ -6,6 +6,7 @@ import AdSlot from "@/components/AdSlot";
 import SnowballLinks from "@/components/SnowballLinks";
 import { CNAES_DATA } from "@/data/cnaes";
 import { FAIXAS_SALARIAIS_SEO, PROFISSOES_SEO } from "@/data/profissoes";
+import { PARAMETROS_2027, formatBRL, formatPercent } from "@/lib/calculators";
 import { buildCalculatorSchemaGraph } from "@/lib/seo-schema";
 import {
   ArrowRight,
@@ -342,6 +343,66 @@ export default function HomePage() {
               </p>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Calendário de Virada 2026 -> 2027 */}
+      <section className="bg-white rounded-xl border border-slate-200 p-6 sm:p-7 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-blue-700 block">
+              Atualização prevista em 01/01/2027 · Dados de dezembro/2026
+            </span>
+            <h2 className="text-lg font-bold text-slate-900">
+              Calendário de virada 2026 → 2027 (Salário Mínimo, MEI e CBS)
+            </h2>
+          </div>
+          <Link
+            href="/sobre"
+            className="text-xs font-semibold text-blue-700 hover:underline"
+          >
+            Ver metodologia completa →
+          </Link>
+        </div>
+
+        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          As calculadoras permanecem operando com as tabelas oficiais vigentes de <strong>2026</strong> até 31/12/2026 para preservar precisão nos holerites, rescisões e guias DAS deste mês. Abaixo estão os parâmetros já anunciados para 1º de janeiro de 2027:
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+            <span className="text-slate-500 font-semibold uppercase text-[11px]">
+              Salário mínimo 2027
+            </span>
+            <p className="text-lg font-mono font-extrabold text-slate-900">
+              {formatBRL(PARAMETROS_2027.salarioMinimo)}
+            </p>
+            <p className="text-slate-600">
+              Anunciado pelo Ministério do Planejamento (INPC 4,89% + PIB 2025 2,5%).
+            </p>
+          </div>
+          <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+            <span className="text-slate-500 font-semibold uppercase text-[11px]">
+              DAS MEI serviços (2027)
+            </span>
+            <p className="text-lg font-mono font-extrabold text-slate-900">
+              {formatBRL(PARAMETROS_2027.dasMeiServicos)}/mês
+            </p>
+            <p className="text-slate-600">
+              Comércio: <span className="font-mono">{formatBRL(PARAMETROS_2027.dasMeiComercio)}</span> (5% sobre o novo mínimo + ISS/ICMS fixo).
+            </p>
+          </div>
+          <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+            <span className="text-slate-500 font-semibold uppercase text-[11px]">
+              CBS e fim de PIS/COFINS
+            </span>
+            <p className="text-lg font-mono font-extrabold text-blue-700">
+              {formatPercent(PARAMETROS_2027.aliquotaEfetivaCBS, 1)} + {formatPercent(PARAMETROS_2027.aliquotaTesteIBS, 1)} IBS
+            </p>
+            <p className="text-slate-600">
+              PIS/COFINS extintos em 01/01/2027; optantes do Simples escolhem entre DAS tradicional ou Simples Híbrido (B2B).
+            </p>
+          </div>
         </div>
       </section>
 

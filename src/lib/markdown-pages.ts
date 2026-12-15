@@ -1,7 +1,17 @@
-import { CNAES_DATA, getCNAEBySlug } from "@/data/cnaes";
-import { FAIXAS_SALARIAIS_SEO, PROFISSOES_SEO, getProfissaoBySlug } from "@/data/profissoes";
+import {
+  CNAES_DATA,
+  getCNAEBySlug,
+  getCNAEFiscalComplemento,
+} from "@/data/cnaes";
+import {
+  FAIXAS_SALARIAIS_SEO,
+  PROFISSOES_REDIRECT_MAP,
+  PROFISSOES_SEO,
+  getProfissaoBySlug,
+} from "@/data/profissoes";
 import {
   DAS_MEI_SERVICOS_2026,
+  PARAMETROS_2027,
   PARAMETROS_FISCAIS,
   SALARIO_MINIMO_2026,
   TETO_ANUAL_MEI_2026,
@@ -9,7 +19,9 @@ import {
   calculateCLTvsPJ,
   calculateCustoFuncionario2026,
   calculateFatorR2026,
+  calculateLucroPresumidoServicos,
   calculateSalarioLiquidoCLT,
+  calculateSimplesNacional2026,
   formatBRL,
   formatPercent,
 } from "@/lib/calculators";
@@ -253,8 +265,47 @@ Todas as calculadoras e tabelas têm caráter estritamente simulatório, informa
   }
 
   if (normalized.startsWith("/clt-vs-pj/profissao/")) {
-    const slug = normalized.replace("/clt-vs-pj/profissao/", "");
-    const prof = getProfissaoBySlug(slug);
+    const rawSlug = normalized.replace("/clt-vs-pj/profissao/", "");
+    const redirectTarget = PROFISSOES_REDIRECT_MAP[rawSlug];
+    if (redirectTarget) {
+      if (redirectTarget.startsWith("/clt-vs-pj/profissao/")) {
+        const targetSlug = redirectTarget.replace("/clt-vs-pj/profissao/", "");
+        const targetProf = getProfissaoBySlug(targetSlug);
+        if (targetProf) {
+          const simTarget = calculateCLTvsPJ({
+            salarioBrutoCLT: targetProf.salarioMedioCLT,
+            faturamentoBrutoPJ: targetProf.propostaMediaPJ,
+            beneficiosCLT: targetProf.beneficiosMediosCLT,
+            anexoPJ: targetProf.anexoPadrao,
+            sujeitoFatorR: targetProf.sujeitoFatorR,
+          });
+          return {
+            status: 200,
+            body: `# ${targetProf.tituloSEO}
+
+> Nota: a rota \`${normalized}\` foi consolidada (HTTP 308) na URL canônica [${SITE_BASE_URL}${redirectTarget}](${SITE_BASE_URL}${redirectTarget}).
+
+${targetProf.resumoMercado2026}
+
+- **CNAE usual**: ${targetProf.cnaeRecomendadoCodigo} ([ver detalhes](${SITE_BASE_URL}/cnae/${targetProf.cnaeRecomendadoSlug}))
+- **Anexo padrão**: Anexo ${targetProf.anexoPadrao} ${targetProf.sujeitoFatorR ? "(migra para Anexo III a 6% via Fator R)" : ""}
+- **Conselho de classe**: ${targetProf.conselhoClasse}
+- **Equivalência PJ mínima**: ${formatBRL(simTarget.faturamentoPJEquivalente)}/mês
+- **Proposta PJ de referência (${formatBRL(targetProf.propostaMediaPJ)})**: líquido estimado ${formatBRL(simTarget.pj.lucroLiquidoIsento)}/mês
+`,
+          };
+        }
+      }
+      return {
+        status: 200,
+        body: `# Página consolidada
+
+A rota \`${normalized}\` redireciona permanentemente (HTTP 308) para a URL canônica [${SITE_BASE_URL}${redirectTarget}](${SITE_BASE_URL}${redirectTarget}).
+`,
+      };
+    }
+
+    const prof = getProfissaoBySlug(rawSlug);
     if (prof) {
       const sim = calculateCLTvsPJ({
         salarioBrutoCLT: prof.salarioMedioCLT,
@@ -273,9 +324,11 @@ ${prof.resumoMercado2026}
 
 - **CNAE usual**: ${prof.cnaeRecomendadoCodigo} ([ver detalhes](${SITE_BASE_URL}/cnae/${prof.cnaeRecomendadoSlug}))
 - **Anexo padrão**: Anexo ${prof.anexoPadrao} ${prof.sujeitoFatorR ? "(migra para Anexo III a 6% via Fator R)" : ""}
+- **Conselho de classe**: ${prof.conselhoClasse}
 - **Referência CLT**: bruto ${formatBRL(prof.salarioMedioCLT)} · líquido ${formatBRL(sim.clt.salarioLiquidoMensal)} · pacote total ${formatBRL(sim.clt.pacoteTotalMensalReal)}/mês
 - **Equivalência PJ mínima**: ${formatBRL(sim.faturamentoPJEquivalente)}/mês
 - **Proposta PJ de referência (${formatBRL(prof.propostaMediaPJ)})**: líquido estimado ${formatBRL(sim.pj.lucroLiquidoIsento)}/mês
+- **Atenção 2027**: ${prof.pontoAtencaoFiscal2027}
 `,
       };
     }
@@ -320,6 +373,24 @@ URL canônica: ${SITE_BASE_URL}/clt-vs-pj/salario/${salario}
         /^(\d{2})(\d{2})(\d)(\d{2})$/,
         "$1.$2-$3-$4"
       );
+      const comp = getCNAEFiscalComplemento(cnae);
+      const refSimples = calculateSimplesNacional2026({
+        faturamentoMensal: 15000,
+        anexo: cnae.anexo,
+        sujeitoFatorR: cnae.fatorR,
+        otimizarFatorR: cnae.fatorR,
+        reducaoSetorialIVA: cnae.reducaoIVA2026,
+      });
+      const refPresumido = calculateLucroPresumidoServicos({
+        faturamentoMensal: 15000,
+        isComercio: cnae.anexo === "I",
+        aliquotaISS: 0.03,
+      });
+      const simplesTributos =
+        refSimples.valorDAS +
+        refSimples.inssProLabore +
+        refSimples.cppPatronalAnexoIV +
+        refSimples.irpfProLabore;
       return {
         status: 200,
         body: `# CNAE ${cnae.codigo} (${codigoPonto}) — ${cnae.titulo} (${cnae.nomePopular})
@@ -331,13 +402,22 @@ URL canônica: ${SITE_BASE_URL}/cnae/${cnae.slug}
 - **Anexo padrão Simples Nacional**: Anexo ${cnae.anexo} (${formatPercent(cnae.aliquotaInicialNominal, 1)} inicial)
 - **Sujeito ao Fator R (28%)**: ${cnae.fatorR ? "Sim (pode migrar para Anexo III a partir de 6%)" : "Não"}
 - **Permite MEI em 2026**: ${cnae.permiteMEI ? `Sim (limite ${formatBRL(TETO_ANUAL_MEI_2026)}/ano · DAS serviços ${formatBRL(DAS_MEI_SERVICOS_2026)}/mês)` : "Não permite MEI"}
-- **Redução setorial CBS/IBS (Reforma Tributária)**: ${(cnae.reducaoIVA2026 * 100).toFixed(0)}%
+- **Item LC 116 / Operação**: ${comp.itemLC116}
+- **ISS típico**: ${comp.issTipico}
+- **Redução setorial CBS/IBS**: ${(cnae.reducaoIVA2026 * 100).toFixed(0)}% (CBS estimada fora do Simples em 2027 sobre padrão de ${formatPercent(PARAMETROS_2027.aliquotaEfetivaCBS, 1)}: ${formatPercent(refSimples.reformaTributaria.aliquotaCBS2027Setorial)})
+
+## Comparativo base R$ 15.000/mês (Simples Nacional vs. Lucro Presumido)
+- **Simples Nacional (Anexo ${refSimples.anexoEfetivo})**: tributos estimados ${formatBRL(simplesTributos)}/mês
+- **Lucro Presumido (referência ISS 3% serviços / 8%–12% comércio)**: tributos estimados ${formatBRL(refPresumido.totalTributos)}/mês
 
 ## Orientação tributária 2026
 ${cnae.dicaTributaria2026}
 
 ## Atividades compreendidas
 ${cnae.atividadesCompreendidas.map((a) => `- ${a}`).join("\n")}
+
+## O que este CNAE não compreende
+${comp.naoCompreende.map((n) => `- ${n}`).join("\n")}
 `,
       };
     }

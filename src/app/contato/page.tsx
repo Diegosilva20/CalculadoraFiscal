@@ -1,18 +1,44 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Mail, MessageSquare, Check, Copy, ExternalLink } from "lucide-react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 
 const DESTINATARIO_EMAIL = "contato@calculafiscal.com.br";
+
+const ASSUNTOS_DISPONIVEIS = [
+  "Sugestão de Nova Calculadora / CNAE",
+  "Cotação de Abertura de CNPJ / Contabilidade PJ",
+  "Dúvida ou Revisão de Alíquota Fiscal 2026",
+  "Publicidade Direta / Parceria Contábil B2B",
+  "Privacidade de Dados (LGPD)",
+];
 
 export default function ContatoPage() {
   const [preparado, setPreparado] = useState(false);
   const [copiado, setCopiado] = useState(false);
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
-  const [assunto, setAssunto] = useState("Sugestão de Nova Calculadora / CNAE");
+  const [assunto, setAssunto] = useState(ASSUNTOS_DISPONIVEIS[0]);
   const [mensagem, setMensagem] = useState("");
+
+  useEffect(() => {
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const assuntoParam = sp.get("assunto");
+      const detalheParam = sp.get("detalhe");
+      if (assuntoParam && ASSUNTOS_DISPONIVEIS.includes(assuntoParam)) {
+        setAssunto(assuntoParam);
+      }
+      if (detalheParam) {
+        setMensagem(
+          `Cenário simulado no CalculaFiscal:\n${detalheParam}\n\nGostaria de receber orientações/proposta para este enquadramento.`
+        );
+      }
+    } catch {
+      // Ignora erro de leitura de query string
+    }
+  }, []);
 
   const corpoFormatado = `Nome: ${nome}\nE-mail de resposta: ${email}\nAssunto: ${assunto}\n\nMensagem:\n${mensagem}`;
 
@@ -147,10 +173,11 @@ export default function ContatoPage() {
                 onChange={(e) => setAssunto(e.target.value)}
                 className="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-lg"
               >
-                <option>Sugestão de Nova Calculadora / CNAE</option>
-                <option>Dúvida ou Revisão de Alíquota Fiscal 2026</option>
-                <option>Publicidade Direta / Parceria Contábil B2B</option>
-                <option>Privacidade de Dados (LGPD)</option>
+                {ASSUNTOS_DISPONIVEIS.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
               </select>
             </div>
 

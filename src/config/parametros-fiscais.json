@@ -1,11 +1,22 @@
 {
   "anoVigencia": 2026,
-  "ultimaAtualizacao": "2026-11-22",
+  "ultimaAtualizacao": "2026-12-15",
   "fontesOficiais": [
     "Receita Federal do Brasil (Lei nº 15.270/2025 — IRPF 2026 e Simples Nacional LC 123/2006)",
     "Ministério da Previdência Social / INSS (Portaria Interministerial MPS/MF nº 13/2026)",
     "Reforma Tributária (EC 132/2023 e LC 214/2025 — Ano-Teste CBS/IBS 2026)"
   ],
+  "projecao2027": {
+    "vigenciaPrevista": "2027-01-01",
+    "salarioMinimo": 1743.00,
+    "dasMeiServicos": 92.15,
+    "dasMeiComercio": 88.15,
+    "aliquotaReferenciaCBS": 0.105,
+    "aliquotaEfetivaCBS": 0.104,
+    "aliquotaTesteIBS": 0.001,
+    "pisCofinsExtintos": true,
+    "observacao": "Salário mínimo de R$ 1.743,00 anunciado pelo Ministério do Planejamento (INPC 4,89% + PIB 2025 2,5%); CBS efetiva de 10,4% + IBS teste de 0,1% substituindo PIS/COFINS a partir de 01/01/2027."
+  },
   "trabalhista": {
     "salarioMinimo": 1621.00,
     "tetoINSS": 8475.55,

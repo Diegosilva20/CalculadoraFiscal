@@ -11,6 +11,7 @@ export interface FaixaSimples {
 }
 
 export const PARAMETROS_FISCAIS = parametrosFiscais;
+export const PARAMETROS_2027 = parametrosFiscais.projecao2027;
 
 export const TABELAS_SIMPLES_2026: Record<AnexoSimples, FaixaSimples[]> =
   parametrosFiscais.pj.anexosSimplesNacional as Record<
@@ -273,6 +274,7 @@ export interface SimplesNacionalResult {
     aliquotaEstimadaIVADual2027: number;
     valorEstimadoIVADual: number;
     reducaoSetorialPercentual: number;
+    aliquotaCBS2027Setorial: number;
   };
 }
 
@@ -402,7 +404,108 @@ export function calculateSimplesNacional2026(params: {
       aliquotaEstimadaIVADual2027,
       valorEstimadoIVADual: Number((fat * aliquotaEstimadaIVADual2027).toFixed(2)),
       reducaoSetorialPercentual: reducaoSetorialIVA,
+      aliquotaCBS2027Setorial: Number(
+        (PARAMETROS_2027.aliquotaEfetivaCBS * (1 - reducaoSetorialIVA)).toFixed(4)
+      ),
     },
+  };
+}
+
+export interface LucroPresumidoResult {
+  faturamentoMensal: number;
+  isComercio: boolean;
+  aliquotaISS: number;
+  proLaboreBase: number;
+  irpj: number;
+  csll: number;
+  pisCofins: number;
+  iss: number;
+  inssProLabore: number;
+  cppPatronal: number;
+  irpfProLabore: number;
+  custoContabilidade: number;
+  totalTributos: number;
+  cargaTributariaPercentual: number;
+  lucroLiquidoEstimado: number;
+}
+
+/**
+ * Simulador de Lucro Presumido (serviços 32% / comércio 8% IRPJ e 12% CSLL) para comparação direta com o Simples Nacional.
+ */
+export function calculateLucroPresumidoServicos(params: {
+  faturamentoMensal: number;
+  aliquotaISS?: number;
+  isComercio?: boolean;
+  proLabore?: number;
+  inssJaRecolhidoNoTeto?: boolean;
+  custoContabilidade?: number;
+}): LucroPresumidoResult {
+  const {
+    faturamentoMensal,
+    aliquotaISS = 0.03,
+    isComercio = false,
+    proLabore,
+    inssJaRecolhidoNoTeto = false,
+    custoContabilidade = 350,
+  } = params;
+
+  const fat = Math.max(0, Number.isFinite(faturamentoMensal) ? faturamentoMensal : 0);
+  const contab = Math.max(0, Number.isFinite(custoContabilidade) ? custoContabilidade : 0);
+  const issRate = isComercio ? 0 : Math.max(0.02, Math.min(0.05, Number.isFinite(aliquotaISS) ? aliquotaISS : 0.03));
+  const proLaboreBase =
+    fat > 0
+      ? Math.max(
+          0,
+          proLabore !== undefined && Number.isFinite(proLabore)
+            ? proLabore
+            : SALARIO_MINIMO_2026
+        )
+      : 0;
+
+  const presuncaoIRPJ = isComercio ? 0.08 : 0.32;
+  const presuncaoCSLL = isComercio ? 0.12 : 0.32;
+
+  const basePresumidaIRPJ = fat * presuncaoIRPJ;
+  const irpj =
+    basePresumidaIRPJ * 0.15 + Math.max(0, basePresumidaIRPJ - 20000) * 0.1;
+  const csll = fat * presuncaoCSLL * 0.09;
+  const pis = fat * 0.0065;
+  const cofins = fat * 0.03;
+  const pisCofins = pis + cofins;
+  const iss = isComercio ? 0 : fat * issRate;
+
+  const inssProLabore =
+    fat > 0 && !inssJaRecolhidoNoTeto
+      ? Math.min(proLaboreBase, TETO_INSS_2026) * 0.11
+      : 0;
+  const cppPatronal = fat > 0 ? proLaboreBase * 0.2 : 0;
+  const irpfProLabore =
+    fat > 0 ? calculateIRPF2026(proLaboreBase, inssProLabore, 0, 0).valor : 0;
+
+  const totalTributos =
+    irpj + csll + pisCofins + iss + inssProLabore + cppPatronal + irpfProLabore;
+  const cargaTributariaPercentual = fat > 0 ? totalTributos / fat : 0;
+  const lucroLiquidoEstimado = Math.max(
+    0,
+    fat - totalTributos - (fat > 0 ? contab : 0)
+  );
+
+  return {
+    faturamentoMensal: fat,
+    isComercio,
+    aliquotaISS: issRate,
+    proLaboreBase: Number(proLaboreBase.toFixed(2)),
+    irpj: Number(irpj.toFixed(2)),
+    csll: Number(csll.toFixed(2)),
+    pisCofins: Number(pisCofins.toFixed(2)),
+    iss: Number(iss.toFixed(2)),
+    inssProLabore: Number(inssProLabore.toFixed(2)),
+    cppPatronal: Number(cppPatronal.toFixed(2)),
+    irpfProLabore: Number(irpfProLabore.toFixed(2)),
+    custoContabilidade: fat > 0 ? contab : 0,
+    totalTributos: Number(totalTributos.toFixed(2)),
+    cargaTributariaPercentual,
+    lucroLiquidoEstimado: Number(lucroLiquidoEstimado.toFixed(2)),
   };
 }
 

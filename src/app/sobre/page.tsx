@@ -3,10 +3,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   PARAMETROS_FISCAIS,
+  PARAMETROS_2027,
   SALARIO_MINIMO_2026,
   TETO_INSS_2026,
   TETO_ANUAL_MEI_2026,
   formatBRL,
+  formatPercent,
 } from "@/lib/calculators";
 import { ShieldCheck, BookOpen, Landmark, CheckCircle2, FileCode2 } from "lucide-react";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -192,6 +194,46 @@ export default function SobreMetodologiaPage() {
           <Link href="/contato" className="hover:underline">
             Enviar dúvida ou sugestão →
           </Link>
+        </div>
+      </section>
+
+      {/* Política Editorial, E-E-A-T e Prévia 2027 */}
+      <section className="bg-white rounded-xl border border-slate-200 p-6 sm:p-9 space-y-5">
+        <div className="flex items-center gap-2 text-blue-700 font-bold text-sm uppercase tracking-wider">
+          <ShieldCheck className="w-4 h-4" />
+          Política Editorial, Revisão Técnica e Transparência (E-E-A-T)
+        </div>
+        <h2 className="text-xl font-extrabold text-slate-900">
+          Compromisso de verificação legislativa e independência
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-700 leading-relaxed">
+          <div className="space-y-2.5">
+            <p>
+              <strong>Conferência em fontes primárias:</strong> todas as alíquotas e fórmulas de cálculo são conferidas contra textos publicados no Diário Oficial da União, normas da Receita Federal (LC 123/2006, Lei nº 15.270/2025 e LC 214/2025), portarias previdenciárias do INSS e classificações oficiais de subclasses CNAE 2.3 no IBGE CONCLA. Última revisão técnica registrada em <strong>15 de dezembro de 2026</strong>.
+            </p>
+            <p>
+              <strong>Independência e modelo de receita:</strong> as ferramentas são 100% gratuitas. Futuras exibições de publicidade (Google AdSense) ou indicações para abertura de CNPJ e contabilidade parceira são sempre sinalizadas no layout sem interferir nos resultados matemáticos das simulações.
+            </p>
+          </div>
+          <div className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs sm:text-sm">
+            <h3 className="font-bold text-slate-900">
+              Prévia de parâmetros mapeados para {PARAMETROS_2027.vigenciaPrevista} (2027)
+            </h3>
+            <ul className="space-y-1.5 text-slate-700">
+              <li>
+                • Salário mínimo previsto: <strong className="font-mono">{formatBRL(PARAMETROS_2027.salarioMinimo)}</strong>
+              </li>
+              <li>
+                • DAS MEI 2027 estimado: <strong className="font-mono">{formatBRL(PARAMETROS_2027.dasMeiServicos)}</strong> (serviços) / <strong className="font-mono">{formatBRL(PARAMETROS_2027.dasMeiComercio)}</strong> (comércio)
+              </li>
+              <li>
+                • Reforma Tributária em 2027: fim de PIS/COFINS e início da CBS efetiva de <strong className="font-mono">{formatPercent(PARAMETROS_2027.aliquotaEfetivaCBS, 1)}</strong> + IBS teste de <strong className="font-mono">{formatPercent(PARAMETROS_2027.aliquotaTesteIBS, 1)}</strong>
+              </li>
+            </ul>
+            <p className="text-xs text-slate-500 pt-1">
+              Identificou alguma divergência normativa ou municipal? Envie pelo canal direto <a href="mailto:contato@calculafiscal.com.br" className="text-blue-700 underline">contato@calculafiscal.com.br</a>.
+            </p>
+          </div>
         </div>
       </section>
     </div>

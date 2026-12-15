@@ -28,9 +28,11 @@ export default function SnowballLinks({
   cnaeCategoria?: string;
   currentSlug?: string;
 }) {
-  const nearbySalaries = FAIXAS_SALARIAIS_SEO.filter(
-    (s) => Math.abs(s - currentSalary) <= 4500 && s !== currentSalary
-  ).slice(0, 6);
+  const nearbySalaries = [...FAIXAS_SALARIAIS_SEO]
+    .filter((s) => s !== currentSalary)
+    .sort((a, b) => Math.abs(a - currentSalary) - Math.abs(b - currentSalary))
+    .slice(0, 6)
+    .sort((a, b) => a - b);
 
   const seed = seedKey
     ? hashString(seedKey)

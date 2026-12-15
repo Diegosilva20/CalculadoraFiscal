@@ -9,6 +9,7 @@ import {
 } from "@/lib/calculators";
 import AdSlot from "./AdSlot";
 import LegalDisclaimerBox from "./LegalDisclaimerBox";
+import LeadPJCard from "./LeadPJCard";
 import PrintButton from "./PrintButton";
 import { ArrowRight, Copy, Check, Share2 } from "lucide-react";
 import Link from "next/link";
@@ -896,6 +897,18 @@ export default function CLTvsPJCalculator({
           )}
         </div>
       </div>
+
+      <LeadPJCard
+        origem={cnaeRecomendado ? `clt-pj-${cnaeRecomendado.codigo.replace(/\D/g, "")}` : "clt-pj"}
+        titulo={
+          resultado.veredito === "PJ_VANTAJOSO"
+            ? `Como PJ você ganha +${formatBRL(Math.max(0, resultado.diferencaRealPatrimonial))}/mês — avalie o CNPJ correto`
+            : "Quer validar se o enquadramento PJ com Fator R muda o equilíbrio para o seu caso?"
+        }
+        descricao={`Simulação atual: CLT de ${formatBRL(salarioCLT)} vs PJ de ${formatBRL(faturamentoPJ)} no Anexo ${resultado.pj.anexoEfetivo}. Valide abertura de SLU, emissão de NFS-e e pró-labore ideal com um contador.`}
+        ctaLabel="Simular abertura ou troca de contador PJ"
+        contextoResumo={`CLT vs PJ · CLT ${formatBRL(salarioCLT)} vs NF PJ ${formatBRL(faturamentoPJ)} · Anexo ${resultado.pj.anexoEfetivo}${cnaeRecomendado ? ` · CNAE ${cnaeRecomendado.codigo}` : ""}`}
+      />
 
       <LegalDisclaimerBox />
     </div>

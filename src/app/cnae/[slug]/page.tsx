@@ -2,7 +2,11 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CNAES_DATA, getCNAEBySlug } from "@/data/cnaes";
+import {
+  CNAES_DATA,
+  getCNAEBySlug,
+  getCNAEFiscalComplemento,
+} from "@/data/cnaes";
 import { PROFISSOES_SEO } from "@/data/profissoes";
 import { fetchCNAEFromIBGE } from "@/lib/gov-apis";
 import CNAECalculator from "@/components/CNAECalculator";
@@ -10,7 +14,7 @@ import AdSlot from "@/components/AdSlot";
 import SnowballLinks from "@/components/SnowballLinks";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import PageFAQSection from "@/components/PageFAQSection";
-import { Check, Info, ArrowRight } from "lucide-react";
+import { Check, Info, ArrowRight, AlertTriangle } from "lucide-react";
 import { buildCalculatorSchemaGraph, buildSocialMetadata } from "@/lib/seo-schema";
 
 function formatCNAEPonto(codigoLimpo: string): string {
@@ -61,6 +65,7 @@ export default async function CNAEDetailPage({
   if (!cnae) notFound();
 
   const codigoPonto = formatCNAEPonto(cnae.codigoLimpo);
+  const complemento = getCNAEFiscalComplemento(cnae);
   const dadosIBGE = await fetchCNAEFromIBGE(cnae.codigoLimpo);
   const profissoesRelacionadas = PROFISSOES_SEO.filter(
     (p) => p.cnaeRecomendadoSlug === cnae.slug
@@ -153,18 +158,34 @@ export default async function CNAEDetailPage({
       />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <section className="bg-white rounded-xl border border-slate-200 p-6">
-          <h2 className="text-base font-bold text-slate-900 mb-4">
-            Atividades compreendidas no CNAE {cnae.codigo}
-          </h2>
-          <ul className="space-y-2.5 text-sm text-slate-700">
-            {cnae.atividadesCompreendidas.map((ativ, idx) => (
-              <li key={idx} className="flex items-start gap-2">
-                <Check className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-                <span>{ativ}</span>
-              </li>
-            ))}
-          </ul>
+        <section className="bg-white rounded-xl border border-slate-200 p-6 space-y-5">
+          <div>
+            <h2 className="text-base font-bold text-slate-900 mb-4">
+              Atividades compreendidas no CNAE {cnae.codigo}
+            </h2>
+            <ul className="space-y-2.5 text-sm text-slate-700">
+              {cnae.atividadesCompreendidas.map((ativ, idx) => (
+                <li key={idx} className="flex items-start gap-2">
+                  <Check className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                  <span>{ativ}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="pt-4 border-t border-slate-100">
+            <h3 className="text-sm font-bold text-slate-900 mb-2.5">
+              O que este CNAE NÃO compreende (evite erro de enquadramento)
+            </h3>
+            <ul className="space-y-2 text-xs sm:text-sm text-slate-600">
+              {complemento.naoCompreende.map((excl, idx) => (
+                <li key={idx} className="flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <span>{excl}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
 
         <section className="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
@@ -192,6 +213,18 @@ export default async function CNAEDetailPage({
               <span className="text-slate-500">Regra do Fator R (28%)</span>
               <strong className="text-slate-900">
                 {cnae.fatorR ? "Aplicável (migra para Anexo III)" : "Dispensado"}
+              </strong>
+            </div>
+            <div className="flex justify-between gap-3 py-2 border-b border-slate-100">
+              <span className="text-slate-500 shrink-0">Item LC 116 / Operação</span>
+              <strong className="text-slate-900 text-right text-xs">
+                {complemento.itemLC116}
+              </strong>
+            </div>
+            <div className="flex justify-between gap-3 py-2 border-b border-slate-100">
+              <span className="text-slate-500 shrink-0">ISS típico</span>
+              <strong className="text-slate-900 text-right text-xs">
+                {complemento.issTipico}
               </strong>
             </div>
             <div className="flex justify-between py-2">
@@ -232,6 +265,9 @@ export default async function CNAEDetailPage({
         </div>
         <p className="pt-2 border-t border-slate-100 text-xs text-slate-600">
           <strong>NFS-e Padrão Nacional (NBS e Código de Tributação Nacional):</strong> ao emitir nota fiscal em 2026 (código IBGE <span className="font-mono">{codigoPonto}</span>), o emissor municipal ou nacional vincula o CNAE ao item correspondente da Lista de Serviços (LC 116) e à Nomenclatura Brasileira de Serviços (NBS) para fins de controle da transição CBS/IBS, sem acréscimo de imposto no DAS para optantes pelo Simples Nacional.
+        </p>
+        <p className="text-xs text-slate-600">
+          <strong>Simples Nacional em 2027 (Dentro do DAS vs. Simples Híbrido B2B):</strong> a partir de 1º de janeiro de 2027, com a extinção de PIS/COFINS e a cobrança efetiva da CBS (10,4% padrão) e do IBS teste (0,1%), empresas no Simples podem manter CBS/IBS dentro do DAS — opção normalmente mais econômica ao atender pessoas físicas (B2C) — ou optar pelo regime regular por fora (Simples Híbrido) para transferir crédito integral a clientes empresariais (B2B).
         </p>
       </section>
 

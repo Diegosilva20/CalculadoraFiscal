@@ -1,13 +1,17 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import CLTvsPJCalculator from "@/components/CLTvsPJCalculator";
 import AdSlot from "@/components/AdSlot";
 import SnowballLinks from "@/components/SnowballLinks";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import PageFAQSection from "@/components/PageFAQSection";
-import { PROFISSOES_SEO, getProfissaoBySlug } from "@/data/profissoes";
+import {
+  PROFISSOES_REDIRECT_MAP,
+  PROFISSOES_SEO,
+  getProfissaoBySlug,
+} from "@/data/profissoes";
 import { calculateCLTvsPJ, formatBRL, formatPercent } from "@/lib/calculators";
 import { buildCalculatorSchemaGraph, buildSocialMetadata } from "@/lib/seo-schema";
 
@@ -47,6 +51,8 @@ export default async function ProfissaoProgrammaticPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const redirectTarget = PROFISSOES_REDIRECT_MAP[slug];
+  if (redirectTarget) permanentRedirect(redirectTarget);
   const prof = getProfissaoBySlug(slug);
   if (!prof) notFound();
 
@@ -246,6 +252,33 @@ export default async function ProfissaoProgrammaticPage({
                 ? `Por se tratar de atividade originalmente no Anexo V (15,5%), manter o pró-labore em 28% do faturamento (${formatBRL(sim.pj.proLaboreSugerido)}/mês) enquadra a empresa no Anexo III a partir de 6,0% e economiza cerca de ${formatBRL(sim.pj.economiaMensalComFatorR * 12)} por ano frente ao Anexo V sem Fator R.`
                 : `Este código ingressa diretamente no Anexo ${prof.anexoPadrao}, dispensando a exigência de folha de 28%.`}
             </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 border-t border-slate-100">
+            <div>
+              <h3 className="font-bold text-slate-900 mb-1">
+                Conselho de classe e CNAEs secundários
+              </h3>
+              <p className="text-xs sm:text-sm mb-2">
+                {prof.conselhoClasse}
+              </p>
+              {prof.cnaesSecundarios.length > 0 && (
+                <p className="text-xs text-slate-600">
+                  <strong>CNAEs secundários comuns no contrato social:</strong>{" "}
+                  <span className="font-mono text-slate-900">
+                    {prof.cnaesSecundarios.join(" · ")}
+                  </span>
+                </p>
+              )}
+            </div>
+            <div>
+              <h3 className="font-bold text-slate-900 mb-1">
+                Ponto de atenção fiscal na virada 2026 → 2027
+              </h3>
+              <p className="text-xs sm:text-sm">
+                {prof.pontoAtencaoFiscal2027}
+              </p>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 border-t border-slate-100">

@@ -5,13 +5,16 @@ import Link from "next/link";
 import {
   AnexoSimples,
   DAS_MEI_SERVICOS_2026,
+  PARAMETROS_2027,
   TETO_ANUAL_MEI_2026,
+  calculateLucroPresumidoServicos,
   calculateSimplesNacional2026,
   formatBRL,
   formatPercent,
 } from "@/lib/calculators";
 import AdSlot from "./AdSlot";
 import LegalDisclaimerBox from "./LegalDisclaimerBox";
+import LeadPJCard from "./LeadPJCard";
 import PrintButton from "./PrintButton";
 import { ArrowRight, CheckCircle2, Info } from "lucide-react";
 
@@ -43,6 +46,7 @@ export default function CNAECalculator({
   const [otimizarFatorR, setOtimizarFatorR] = useState<boolean>(true);
   const [rbt12Custom, setRbt12Custom] = useState<string>("");
   const [inssNoTeto, setInssNoTeto] = useState<boolean>(false);
+  const [aliquotaISS, setAliquotaISS] = useState<number>(0.03);
 
   const rbt12Numerico = Number(rbt12Custom);
 
@@ -55,6 +59,23 @@ export default function CNAECalculator({
     rbt12: Number.isFinite(rbt12Numerico) && rbt12Numerico > 0 ? rbt12Numerico : undefined,
     inssJaRecolhidoNoTeto: inssNoTeto,
   });
+
+  const lucroPresumido = calculateLucroPresumidoServicos({
+    faturamentoMensal,
+    aliquotaISS,
+    isComercio: anexoPadrao === "I",
+    inssJaRecolhidoNoTeto: inssNoTeto,
+  });
+
+  const simplesTributosTotais = Number(
+    (
+      resultado.valorDAS +
+      resultado.inssProLabore +
+      resultado.cppPatronalAnexoIV +
+      resultado.irpfProLabore
+    ).toFixed(2)
+  );
+  const diferencaRegimes = lucroPresumido.totalTributos - simplesTributosTotais;
 
   const cabeNoMEI = permiteMEI && faturamentoMensal * 12 <= TETO_ANUAL_MEI_2026;
 
@@ -154,9 +175,9 @@ export default function CNAECalculator({
 
         <details className="pt-3 border-t border-slate-100 text-xs">
           <summary className="cursor-pointer font-semibold text-slate-700 hover:text-slate-900 select-none">
-            Opções avançadas (RBT12 anual e INSS em outro vínculo)
+            Opções avançadas (RBT12 anual, ISS e INSS em outro vínculo)
           </summary>
-          <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+          <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
             <div>
               <label
                 htmlFor="cnae-rbt12"
@@ -175,6 +196,27 @@ export default function CNAECalculator({
                 className="w-full px-3 py-2 text-xs font-mono font-semibold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg"
               />
             </div>
+            {anexoPadrao !== "I" && (
+              <div>
+                <label
+                  htmlFor="cnae-iss"
+                  className="block text-xs font-medium text-slate-700 mb-1"
+                >
+                  Alíquota de ISS municipal (comparativo Lucro Presumido)
+                </label>
+                <select
+                  id="cnae-iss"
+                  value={aliquotaISS}
+                  onChange={(e) => setAliquotaISS(Number(e.target.value))}
+                  className="w-full px-3 py-2 text-xs font-mono font-semibold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg"
+                >
+                  <option value={0.02}>2,0% (mínimo LC 116)</option>
+                  <option value={0.03}>3,0% (referência média)</option>
+                  <option value={0.04}>4,0%</option>
+                  <option value={0.05}>5,0% (teto legal — ex.: SP capital padrão)</option>
+                </select>
+              </div>
+            )}
             <label className="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer pt-2 md:pt-4">
               <input
                 type="checkbox"
@@ -326,20 +368,117 @@ export default function CNAECalculator({
         <div className="bg-white rounded-xl border border-slate-200 p-5 text-xs space-y-2">
           <div className="flex items-center gap-2 font-bold text-sm text-slate-900">
             <Info className="w-4 h-4 text-slate-700" />
-            Transição da Reforma Tributária (CBS e IBS)
+            Transição da Reforma Tributária (2026 → 2027)
           </div>
           <p className="text-slate-600">
-            No ano-teste de 2026 do IVA Dual, empresas optantes pelo Simples Nacional mantêm o recolhimento via guia DAS sem elevação da carga efetiva.
+            Em <strong>2026</strong> (ano-teste CBS 0,9% + IBS 0,1%), optantes pelo Simples Nacional mantêm o recolhimento via guia DAS sem elevação de alíquota.
           </p>
           <p className="text-slate-700">
-            Redução setorial prevista na legislação complementar para este código:{" "}
+            A partir de <strong>01/01/2027</strong>, PIS/COFINS são extintos e entra a{" "}
+            <strong>
+              CBS efetiva padrão de{" "}
+              {formatPercent(PARAMETROS_2027.aliquotaEfetivaCBS, 1)} + IBS{" "}
+              {formatPercent(PARAMETROS_2027.aliquotaTesteIBS, 1)}
+            </strong>
+            . Com a redução setorial de{" "}
             <strong className="text-slate-900 font-mono">
-              {formatPercent(reducaoIVA2026, 0)} de redução sobre a alíquota de referência
+              {formatPercent(reducaoIVA2026, 0)}
             </strong>{" "}
-            (estimativa fora do Simples: {formatPercent(resultado.reformaTributaria.aliquotaEstimadaIVADual2027)}).
+            prevista para este CNAE, a CBS estimada fora do Simples cai para{" "}
+            <strong className="text-blue-700 font-mono">
+              {formatPercent(resultado.reformaTributaria.aliquotaCBS2027Setorial)}
+            </strong>
+            .
+          </p>
+          <p className="text-slate-600">
+            <strong>Dentro do DAS vs. Simples Híbrido (2027):</strong> quem atende consumidor final (B2C) tende a preservar menor carga mantendo CBS/IBS dentro do DAS; já quem presta serviços B2B para empresas do Lucro Real/Presumido pode optar pelo recolhimento regular por fora (Simples Híbrido) para transferir crédito integral ao contratante.
           </p>
         </div>
       </div>
+
+      {/* Comparativo Simples Nacional vs Lucro Presumido */}
+      <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h4 className="font-bold text-sm sm:text-base text-slate-900">
+              Simples Nacional vs. Lucro Presumido (mesmo faturamento de {formatBRL(faturamentoMensal)}/mês)
+            </h4>
+            <p className="text-xs text-slate-500">
+              Comparação entre a soma de tributos no Simples (Anexo {resultado.anexoEfetivo}) e o Lucro Presumido federal +{" "}
+              {anexoPadrao === "I" ? "PIS/COFINS/CPP (sem ICMS estadual)" : `ISS municipal de ${formatPercent(aliquotaISS, 1)}`}.
+            </p>
+          </div>
+          <span
+            className={`text-xs font-mono font-bold px-2.5 py-1 rounded border ${
+              diferencaRegimes >= 0
+                ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                : "bg-blue-50 text-blue-800 border-blue-200"
+            }`}
+          >
+            {diferencaRegimes >= 0
+              ? `Simples economiza ${formatBRL(diferencaRegimes)}/mês (${formatBRL(diferencaRegimes * 12)}/ano)`
+              : `Lucro Presumido economiza ${formatBRL(Math.abs(diferencaRegimes))}/mês (${formatBRL(Math.abs(diferencaRegimes) * 12)}/ano)`}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
+            <div className="flex justify-between font-bold text-slate-900">
+              <span>Simples Nacional (Anexo {resultado.anexoEfetivo})</span>
+              <span className="font-mono">
+                {formatBRL(simplesTributosTotais)}/mês ({formatPercent(resultado.cargaTributariaTotalPercentual)})
+              </span>
+            </div>
+            <p className="text-slate-600">
+              DAS: <span className="font-mono">{formatBRL(resultado.valorDAS)}</span> · INSS/IRRF pró-labore:{" "}
+              <span className="font-mono">{formatBRL(resultado.inssProLabore + resultado.irpfProLabore)}</span>
+              {resultado.cppPatronalAnexoIV > 0 ? ` · CPP 20%: ${formatBRL(resultado.cppPatronalAnexoIV)}` : ""}
+            </p>
+          </div>
+
+          <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
+            <div className="flex justify-between font-bold text-slate-900">
+              <span>Lucro Presumido ({anexoPadrao === "I" ? "Comércio 8%/12%" : "Serviços 32%"})</span>
+              <span className="font-mono">
+                {formatBRL(lucroPresumido.totalTributos)}/mês ({formatPercent(lucroPresumido.cargaTributariaPercentual)})
+              </span>
+            </div>
+            <p className="text-slate-600">
+              IRPJ+CSLL: <span className="font-mono">{formatBRL(lucroPresumido.irpj + lucroPresumido.csll)}</span> · PIS/COFINS:{" "}
+              <span className="font-mono">{formatBRL(lucroPresumido.pisCofins)}</span>
+              {anexoPadrao !== "I" ? (
+                <>
+                  {" "}· ISS: <span className="font-mono">{formatBRL(lucroPresumido.iss)}</span>
+                </>
+              ) : (
+                " · + ICMS estadual por UF/NCM"
+              )}{" "}
+              · INSS+CPP pró-labore: <span className="font-mono">{formatBRL(lucroPresumido.inssProLabore + lucroPresumido.cppPatronal)}</span>
+            </p>
+          </div>
+        </div>
+        <p className="text-[11px] text-slate-500 leading-relaxed">
+          {anexoPadrao === "I"
+            ? "Nota para comércio: no Lucro Presumido o ICMS é apurado por fora conforme alíquota interna/interestadual do estado e NCM da mercadoria (não incluído na soma acima)."
+            : "Nota municipal: no Lucro Presumido o ISS varia de 2% a 5% por município (altere nas Opções avançadas acima para simular sua cidade)."}
+        </p>
+      </div>
+
+      <LeadPJCard
+        origem={`cnae-${codigoCNAE.replace(/\D/g, "")}`}
+        titulo={
+          permiteMEI
+            ? `Quer validar se o CNAE ${codigoCNAE} compensa como MEI ou Microempresa (Anexo ${resultado.anexoEfetivo})?`
+            : `O CNAE ${codigoCNAE} exige abertura de Microempresa (SLU ou LTDA)`
+        }
+        descricao={
+          sujeitoFatorR
+            ? `Com faturamento de ${formatBRL(faturamentoMensal)}/mês e Fator R calibrado, você pode economizar ${formatBRL(resultado.economiaMensalComFatorR * 12)}/ano frente ao Anexo V. Solicite uma análise contábil para abrir ou regularizar seu CNPJ.`
+            : `Para faturamento de ${formatBRL(faturamentoMensal)}/mês no Anexo ${resultado.anexoEfetivo}, valide enquadramento municipal (ISS), emissão de notas e abertura de SLU sem erros.`
+        }
+        ctaLabel={`Analisar abertura/migração no CNAE ${codigoCNAE}`}
+        contextoResumo={`CNAE ${codigoCNAE} · Faturamento ${formatBRL(faturamentoMensal)}/mês · Anexo ${resultado.anexoEfetivo} · Tributos Simples ${formatBRL(simplesTributosTotais)} vs Presumido ${formatBRL(lucroPresumido.totalTributos)}`}
+      />
 
       <LegalDisclaimerBox />
     </div>
